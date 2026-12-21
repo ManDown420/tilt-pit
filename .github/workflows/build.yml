@@ -15,7 +15,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Name the APK with its version
+        run: |
+          V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk "out/TiltPit-v$V.apk"
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
-          name: TiltPit-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: TiltPit-v${{ env.APP_VERSION }}
+          path: out/TiltPit-v${{ env.APP_VERSION }}.apk
